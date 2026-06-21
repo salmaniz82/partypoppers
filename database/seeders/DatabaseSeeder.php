@@ -65,6 +65,7 @@ class DatabaseSeeder extends Seeder
             ['Terms & Conditions','terms','These sample terms explain how orders, payments, fulfillment, cancellations, and website use work for Party Poppers customers.',3],
             ['Refund Policy','refund-policy','This sample refund policy explains eligibility, damaged item reporting, refund review timelines, and replacement options.',4],
             ['Return Policy','return-policy','This sample return policy explains which celebration products may be returned and which customized or perishable items are final sale.',5],
+            ['Privacy Policy','privacy-policy','This sample privacy policy explains how Party Poppers collects customer details, delivery information, order notes, uploaded customization files, and communication preferences.',6],
         ];
         foreach ($pages as [$title,$slug,$content,$position]) {
             Page::updateOrCreate(['slug'=>$slug],[
@@ -72,6 +73,22 @@ class DatabaseSeeder extends Seeder
                 'content'=>$content."\n\nThis is placeholder content. Replace it from the dashboard with your final brand copy.",
                 'meta_title'=>$title.' | Party Poppers',
                 'meta_keywords'=>strtolower(str_replace(['&',' '], [',','-'], $title)).', party poppers, celebration service',
+                'schema'=>['@context'=>'https://schema.org','@type'=>'WebPage','name'=>$title],
+                'position'=>$position,
+                'is_active'=>true,
+            ]);
+        }
+
+        foreach ([
+            ['Services','services',"Party Poppers celebration services are managed through the JSON page customizer.\n\nDefault content fallback: use this page to describe birthday decorations, gift baskets, flower bouquets, cakes, personalized items, and same-day delivery support.\n\nThis text remains useful for search, exports, and fallback rendering even when the visual customizer template is active.",'page-customizer/templates/services.json',7],
+            ['Events','events',"Party Poppers event styling content is managed through the JSON page customizer.\n\nDefault content fallback: describe birthday setups, anniversary surprises, corporate gifting, home celebrations, and coordinated decoration packages.\n\nThis text can be edited from the dashboard while the visible page body is controlled by flexible customizer sections.",'page-customizer/templates/events.json',8],
+        ] as [$title,$slug,$content,$template,$position]) {
+            Page::updateOrCreate(['slug'=>$slug],[
+                'title'=>$title,
+                'content'=>$content,
+                'customizer_template'=>$template,
+                'meta_title'=>$title.' | Party Poppers',
+                'meta_keywords'=>strtolower($title).', party poppers, customizer page',
                 'schema'=>['@context'=>'https://schema.org','@type'=>'WebPage','name'=>$title],
                 'position'=>$position,
                 'is_active'=>true,

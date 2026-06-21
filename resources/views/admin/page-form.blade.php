@@ -27,8 +27,18 @@
         <aside class="editor-aside">
             <section class="card form-section">
                 <div class="section-heading"><h2>Publishing</h2></div>
+                <label>Page template
+                    <select name="customizer_template">
+                        <option value="">Default content editor</option>
+                        @foreach($customizerTemplates as $path => $name)
+                            <option value="{{ $path }}" @selected(old('customizer_template', $page?->customizer_template) === $path)>Customizer: {{ $name }}</option>
+                        @endforeach
+                    </select>
+                </label>
+                <p class="panel-help">Default pages render the body content field. Customizer pages render the selected JSON template instead, while slug and SEO fields still come from this page.</p>
                 <label>Position<input type="number" name="position" min="0" value="{{ old('position', $page?->position ?? 0) }}" required></label>
                 <label class="check"><input type="checkbox" name="is_active" value="1" @checked(old('is_active', $page?->is_active ?? true))> Published</label>
+                @if($editing && $page->customizer_template)<a class="button secondary" href="{{ route('admin.pages.customizer', $page) }}">Open page customizer</a>@endif
                 @if($editing)<a class="button secondary" href="{{ route('pages.show', $page->slug) }}" target="_blank">View page</a>@endif
             </section>
         </aside>

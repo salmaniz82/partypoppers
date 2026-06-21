@@ -142,8 +142,8 @@ class CommerceTest extends TestCase {
     }
     public function test_store_layout_preserves_patterned_footer(): void
     {
-        foreach (['about'=>'About Us','faq'=>'FAQ','terms'=>'Terms','refund-policy'=>'Refund Policy','return-policy'=>'Return Policy'] as $slug => $title) {
-            Page::create(['title'=>$title,'slug'=>$slug,'content'=>$title,'is_active'=>true]);
+        foreach (['about'=>'About Us','faq'=>'FAQ','terms'=>'Terms','refund-policy'=>'Refund Policy','return-policy'=>'Return Policy','privacy-policy'=>'Privacy Policy'] as $slug => $title) {
+            Page::updateOrCreate(['slug'=>$slug], ['title'=>$title,'content'=>$title,'is_active'=>true]);
         }
 
         $this->get('/shop')
@@ -153,12 +153,26 @@ class CommerceTest extends TestCase {
             ->assertSee('footer-logo-transparent.png', false)
             ->assertSee('footer-mascot-transparent.png', false)
             ->assertSee('footer-payment-logos.png', false)
+            ->assertSee('/services', false)
+            ->assertSee('/events', false)
+            ->assertSee('/privacy-policy', false)
             ->assertSee('/faq', false)
             ->assertSee('/terms', false)
             ->assertSeeText('Subscribe Us');
     }
     public function test_non_admin_cannot_access_admin(): void { $user=User::factory()->create(['is_admin'=>false]); $this->actingAs($user)->get('/dashboard')->assertForbidden(); }
     public function test_admin_can_access_admin(): void { $admin=User::factory()->create(['is_admin'=>true]); $this->actingAs($admin)->get('/dashboard')->assertOk(); }
+    public function test_admin_pages_listing_has_preview_action(): void
+    {
+        $admin = User::factory()->create(['is_admin'=>true]);
+        Page::updateOrCreate(['slug'=>'preview-test'], ['title'=>'Preview Test','content'=>'Preview content','is_active'=>true]);
+
+        $this->actingAs($admin)
+            ->get('/dashboard/pages')
+            ->assertOk()
+            ->assertSee('preview-action', false)
+            ->assertSee('/preview-test', false);
+    }
     public function test_login_and_register_pages_are_separate(): void
     {
         $this->get('/login')->assertOk()->assertSee('Create account')->assertDontSee('Confirm password');
@@ -190,7 +204,7 @@ class CommerceTest extends TestCase {
     }
     public function test_public_page_renders_metadata_and_content(): void
     {
-        Page::create(['title'=>'FAQ','slug'=>'faq','content'=>'Dummy FAQ content.','meta_title'=>'FAQ | Party Poppers','meta_keywords'=>'faq, party poppers','schema'=>['@context'=>'https://schema.org','@type'=>'FAQPage'],'is_active'=>true]);
+        Page::updateOrCreate(['slug'=>'faq'], ['title'=>'FAQ','content'=>'Dummy FAQ content.','meta_title'=>'FAQ | Party Poppers','meta_keywords'=>'faq, party poppers','schema'=>['@context'=>'https://schema.org','@type'=>'FAQPage'],'is_active'=>true]);
 
         $this->get('/faq')
             ->assertOk()
@@ -198,5 +212,33 @@ class CommerceTest extends TestCase {
             ->assertSee('name="keywords"', false)
             ->assertSee('application/ld+json', false)
             ->assertSeeText('Dummy FAQ content.');
+    }
+
+    public function test_customizer_save_updates_rendered_page(): void
+    {
+        $admin = User::factory()->create(['is_admin'=>true]);
+        $page = Page::updateOrCreate(['slug'=>'services'], [
+            'title'=>'Services',
+            'content'=>'Customizer services page.',
+            'customizer_template'=>'page-customizer/templates/services.json',
+            'is_active'=>true,
+        ]);
+        $template = app(\App\Services\PageCustomizerService::class)->readTemplate($page->customizer_template);
+        $original = $template['sections']['hero']['data']['title'];
+        $template['sections']['hero']['data']['title'] = 'Saved Through Dashboard Test';
+
+        try {
+            $this->actingAs($admin)
+                ->postJson(route('admin.pages.customizer.save', $page), $template)
+                ->assertOk()
+                ->assertJsonPath('ok', true)
+                ->assertJsonPath('template_path', $page->customizer_template);
+
+            $response = $this->get('/services')->assertOk()->assertSeeText('Saved Through Dashboard Test');
+            $this->assertStringContainsString('no-store', $response->headers->get('Cache-Control'));
+        } finally {
+            $template['sections']['hero']['data']['title'] = $original;
+            app(\App\Services\PageCustomizerService::class)->writeTemplate($page->customizer_template, $template);
+        }
     }
 }

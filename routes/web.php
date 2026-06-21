@@ -1,6 +1,6 @@
 <?php
 
-use App\Http\Controllers\{AdminController, AdminCategoryController, AdminMediaController, AdminPageController, AdminProductController, AuthController, CheckoutController, PageController, StoreController, WishlistController};
+use App\Http\Controllers\{AdminController, AdminCategoryController, AdminMediaController, AdminPageController, AdminPageCustomizerController, AdminProductController, AuthController, CheckoutController, PageController, StoreController, WishlistController};
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [StoreController::class,'home'])->name('home');
@@ -50,6 +50,12 @@ Route::prefix('dashboard')->name('admin.')->middleware(['auth','admin'])->group(
     Route::post('/pages', [AdminPageController::class,'store'])->name('pages.store');
     Route::get('/pages/{page}/edit', [AdminPageController::class,'edit'])->name('pages.edit');
     Route::put('/pages/{page}', [AdminPageController::class,'update'])->name('pages.update');
+    Route::get('/pages/{page}/customizer', [AdminPageCustomizerController::class,'edit'])->name('pages.customizer');
+    Route::get('/pages/{page}/customizer/schema', [AdminPageCustomizerController::class,'schema'])->name('pages.customizer.schema');
+    Route::get('/pages/{page}/customizer/template', [AdminPageCustomizerController::class,'template'])->name('pages.customizer.template');
+    Route::post('/pages/{page}/customizer/template', [AdminPageCustomizerController::class,'save'])->name('pages.customizer.save');
+    Route::post('/pages/{page}/customizer/upload', [AdminPageCustomizerController::class,'upload'])->name('pages.customizer.upload');
+    Route::get('/pages/{page}/customizer/preview', [AdminPageCustomizerController::class,'preview'])->name('pages.customizer.preview');
     Route::get('/orders', [AdminController::class,'orders'])->name('orders');
     Route::put('/orders/{order}', [AdminController::class,'updateOrder'])->name('orders.update');
     Route::get('/delivery-zones', [AdminController::class,'zones'])->name('zones');

@@ -25,7 +25,7 @@
         </div>
         <div class="footer-links">
             <h3>Quick Links</h3>
-            <a href="{{ route('pages.show','about') }}">About Us</a><a href="{{ route('shop') }}">Our Products</a><a href="{{ route('pages.show','faq') }}">FAQ</a><a href="{{ route('track') }}">Track Order</a><a href="{{ route('account') }}">My Account</a>
+            <a href="{{ route('pages.show','about') }}">About Us</a><a href="{{ route('pages.show','services') }}">Services</a><a href="{{ route('pages.show','events') }}">Events</a><a href="{{ route('shop') }}">Our Products</a><a href="{{ route('pages.show','faq') }}">FAQ</a><a href="{{ route('track') }}">Track Order</a><a href="{{ route('account') }}">My Account</a>
         </div>
         <div class="footer-links">
             <h3>Top Categories</h3>
@@ -34,7 +34,7 @@
         <div class="footer-subscribe">
             <h3>Subscribe Us</h3><p>Subscribe to get special offers, discounts and updates.</p>
             <form action="{{ route('home') }}" method="get"><input type="email" name="newsletter_email" placeholder="Enter your email" aria-label="Email address"><button type="submit">Subscribe</button></form>
-            <div class="footer-policy-links"><a href="{{ route('pages.show','terms') }}">Terms</a><a href="{{ route('pages.show','refund-policy') }}">Refund Policy</a><a href="{{ route('pages.show','return-policy') }}">Return Policy</a></div>
+            <div class="footer-policy-links"><a href="{{ route('pages.show','privacy-policy') }}">Privacy Policy</a><a href="{{ route('pages.show','terms') }}">Terms &amp; Conditions</a><a href="{{ route('pages.show','refund-policy') }}">Refund Policy</a><a href="{{ route('pages.show','return-policy') }}">Return Policy</a></div>
         </div>
         <img class="footer-mascot" src="{{ asset('images/footer-mascot-transparent.png') }}" alt="">
     </div>

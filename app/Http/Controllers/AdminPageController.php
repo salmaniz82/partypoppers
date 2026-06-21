@@ -2,6 +2,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Page;
+use App\Services\PageCustomizerService;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 
@@ -12,9 +13,9 @@ class AdminPageController extends Controller
         return view('admin.pages', ['pages' => Page::orderBy('position')->orderBy('title')->get()]);
     }
 
-    public function create()
+    public function create(PageCustomizerService $customizer)
     {
-        return view('admin.page-form', ['page' => null]);
+        return view('admin.page-form', ['page' => null, 'customizerTemplates' => $customizer->templateOptions()]);
     }
 
     public function store(Request $request)
@@ -23,9 +24,9 @@ class AdminPageController extends Controller
         return redirect()->route('admin.pages.edit', $page)->with('success', 'Page created.');
     }
 
-    public function edit(Page $page)
+    public function edit(Page $page, PageCustomizerService $customizer)
     {
-        return view('admin.page-form', compact('page'));
+        return view('admin.page-form', ['page' => $page, 'customizerTemplates' => $customizer->templateOptions()]);
     }
 
     public function update(Request $request, Page $page)
@@ -40,6 +41,7 @@ class AdminPageController extends Controller
             'title' => ['required', 'max:180'],
             'slug' => ['required', 'max:180', Rule::unique('pages')->ignore($page)],
             'content' => ['nullable', 'string'],
+            'customizer_template' => ['nullable', 'string', 'max:255'],
             'meta_title' => ['nullable', 'max:180'],
             'meta_keywords' => ['nullable', 'max:1000'],
             'schema' => ['nullable', 'json'],
@@ -47,6 +49,7 @@ class AdminPageController extends Controller
             'is_active' => ['nullable', 'boolean'],
         ]);
         $data['schema'] = filled($data['schema'] ?? null) ? json_decode($data['schema'], true) : null;
+        $data['customizer_template'] = filled($data['customizer_template'] ?? null) ? $data['customizer_template'] : null;
         $data['is_active'] = $request->boolean('is_active');
         return $data;
     }
