@@ -241,4 +241,5 @@ class CommerceTest extends TestCase {
             app(\App\Services\PageCustomizerService::class)->writeTemplate($page->customizer_template, $template);
         }
     }
+
 }

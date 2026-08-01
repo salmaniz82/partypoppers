@@ -13,6 +13,7 @@ class AdminProductController extends Controller
         $products = Product::with('category')
             ->when($request->q, fn ($query, $term) => $query->where(fn ($query) => $query->where('name', 'like', "%$term%")->orWhere('sku', 'like', "%$term%")))
             ->latest()->paginate(20)->withQueryString();
+        Media::primeVariantCache($products->pluck('image'));
 
         return view('admin.products', compact('products'));
     }

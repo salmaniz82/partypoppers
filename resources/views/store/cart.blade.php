@@ -12,7 +12,7 @@
         <div class="cart-lines">
             @foreach($items as $item)
             <article class="cart-row">
-                <a href="{{ route('products.show', $item['product']) }}"><img src="{{ asset($item['product']->image ?: 'images/prod-arch.jpg') }}" alt="{{ $item['product']->name }}"></a>
+                <a href="{{ route('products.show', $item['product']) }}"><img src="{{ asset($item['product']->thumbnail_image) }}" alt="{{ $item['product']->name }}"></a>
                 <div class="cart-row__details">
                     <a href="{{ route('products.show', $item['product']) }}"><h3>{{ $item['product']->name }}</h3></a>
                     <small>{{ $item['product']->sku }} · PKR {{ number_format($item['unit_price']) }} each</small>

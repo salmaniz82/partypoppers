@@ -48,7 +48,7 @@
     <div class="quick-cart__body" data-cart-items>
         @forelse($headerCart['items'] as $item)
             <article class="quick-cart__item" data-cart-key="{{ $item['key'] }}" data-update-url="{{ route('cart.update',$item['key']) }}" data-remove-url="{{ route('cart.remove',$item['key']) }}" data-quantity="{{ $item['quantity'] }}" data-max="{{ $item['product']->track_inventory ? $item['product']->available_stock : 99 }}">
-                <a href="{{ route('products.show',$item['product']) }}"><img src="{{ asset($item['product']->image ?: 'images/prod-arch.jpg') }}" alt="{{ $item['product']->name }}"></a>
+                <a href="{{ route('products.show',$item['product']) }}"><img src="{{ asset($item['product']->thumbnail_image) }}" alt="{{ $item['product']->name }}"></a>
                 <div><a href="{{ route('products.show',$item['product']) }}"><h4>{{ $item['product']->name }}</h4></a><p>PKR {{ number_format($item['unit_price']) }}</p><div class="quick-cart__quantity"><button data-drawer-quantity="-1" type="button">−</button><span>{{ $item['quantity'] }}</span><button data-drawer-quantity="1" type="button">+</button></div></div>
                 <div class="quick-cart__line"><strong>PKR {{ number_format($item['line_total']) }}</strong><button data-drawer-remove type="button" aria-label="Remove item">×</button></div>
             </article>

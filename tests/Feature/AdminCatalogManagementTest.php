@@ -59,10 +59,31 @@ class AdminCatalogManagementTest extends TestCase
             'files' => [UploadedFile::fake()->image('balloons.jpg')],
         ])->assertRedirect();
 
-        $media = Media::firstOrFail();
+        $media = Media::where('filename', 'balloons.jpg')->latest('id')->firstOrFail();
         Storage::disk('public')->assertExists($media->path);
+        $this->assertNotNull($media->webp_path);
+        $this->assertNotNull($media->thumbnail_path);
+        Storage::disk('public')->assertExists($media->webp_path);
+        Storage::disk('public')->assertExists($media->thumbnail_path);
+        $this->assertSame('storage/'.$media->thumbnail_path, Media::variantAssetPath($media->asset_path, 'thumbnail'));
         $this->actingAs($admin)->put("/dashboard/media/{$media->id}", ['title' => 'Blue balloons', 'alt_text' => 'Blue balloons'])->assertRedirect();
         $this->assertDatabaseHas('media', ['id' => $media->id, 'title' => 'Blue balloons']);
+    }
+
+    public function test_admin_can_disable_webp_while_still_generating_a_thumbnail(): void
+    {
+        Storage::fake('public');
+
+        $this->actingAs($this->admin())->post('/dashboard/media', [
+            'files' => [UploadedFile::fake()->image('original.jpg', 900, 600)],
+            'optimize_webp' => 0,
+        ])->assertRedirect();
+
+        $media = Media::where('filename', 'original.jpg')->latest('id')->firstOrFail();
+        $this->assertNull($media->webp_path);
+        $this->assertStringEndsWith('-thumb.jpg', $media->thumbnail_path);
+        Storage::disk('public')->assertExists($media->path);
+        Storage::disk('public')->assertExists($media->thumbnail_path);
     }
 
     public function test_admin_can_create_variable_product_with_generated_variants(): void

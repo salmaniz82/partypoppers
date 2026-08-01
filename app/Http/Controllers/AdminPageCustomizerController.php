@@ -32,13 +32,7 @@ class AdminPageCustomizerController extends Controller
     public function save(Request $request, Page $page, PageCustomizerService $customizer)
     {
         abort_unless($page->customizer_template, 404);
-        $payload = $request->validate([
-            'name' => ['nullable', 'string', 'max:180'],
-            'title' => ['nullable', 'string', 'max:180'],
-            'template' => ['nullable', 'string', 'max:80'],
-            'order' => ['required', 'array'],
-            'sections' => ['required', 'array'],
-        ]);
+        $payload = $this->validatedTemplate($request);
 
         $customizer->writeTemplate($page->customizer_template, $payload);
 
@@ -57,6 +51,17 @@ class AdminPageCustomizerController extends Controller
         return response()
             ->view('store.customizer-page', compact('page'))
             ->header('Cache-Control', 'no-store, no-cache, must-revalidate');
+    }
+
+    private function validatedTemplate(Request $request): array
+    {
+        return $request->validate([
+            'name' => ['nullable', 'string', 'max:180'],
+            'title' => ['nullable', 'string', 'max:180'],
+            'template' => ['nullable', 'string', 'max:80'],
+            'order' => ['required', 'array'],
+            'sections' => ['required', 'array'],
+        ]);
     }
 
     public function upload(Request $request, Page $page)

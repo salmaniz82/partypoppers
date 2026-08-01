@@ -8,17 +8,22 @@ use Illuminate\Support\Str;
 
 class PageCustomizerService
 {
+    private const TEMPLATE_DIRECTORY = 'page-customizer/templates';
+
     public function templates(): array
     {
         $disk = Storage::disk('local');
-        $files = collect($disk->files('page-customizer/templates'))
-            ->merge(collect(File::glob(storage_path('app/page-customizer/templates/*.json')) ?: [])
-                ->map(fn (string $file) => 'page-customizer/templates/'.basename($file)))
+        $files = collect(File::glob(resource_path(self::TEMPLATE_DIRECTORY.'/*.json')) ?: [])
+            ->map(fn (string $file) => self::TEMPLATE_DIRECTORY.'/'.basename($file))
+            ->merge($disk->files(self::TEMPLATE_DIRECTORY))
+            ->merge(collect(File::glob(storage_path('app/'.self::TEMPLATE_DIRECTORY.'/*.json')) ?: [])
+                ->map(fn (string $file) => self::TEMPLATE_DIRECTORY.'/'.basename($file)))
             ->unique()
             ->filter(fn (string $path) => Str::endsWith($path, '.json'))
+            ->sort()
             ->values();
 
-        return $files->map(function (string $path) use ($disk) {
+        return $files->map(function (string $path) {
             $data = $this->readTemplate($path) ?: [];
 
             return [
@@ -47,8 +52,16 @@ class PageCustomizerService
             return is_array($data) ? $data : null;
         }
 
-        $fallback = storage_path('app/'.$path);
-        $data = is_file($fallback) ? json_decode(File::get($fallback), true) : null;
+        // Continue honoring customizations saved before templates became bundled resources.
+        $legacyOverride = storage_path('app/'.$path);
+        if (is_file($legacyOverride)) {
+            $data = json_decode(File::get($legacyOverride), true);
+
+            return is_array($data) ? $data : null;
+        }
+
+        $bundledTemplate = resource_path($path);
+        $data = is_file($bundledTemplate) ? json_decode(File::get($bundledTemplate), true) : null;
 
         return is_array($data) ? $data : null;
     }
@@ -78,8 +91,6 @@ class PageCustomizerService
         }
 
         Storage::disk('local')->put($path, json_encode($page, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES).PHP_EOL);
-        File::ensureDirectoryExists(dirname(storage_path('app/'.$path)));
-        File::put(storage_path('app/'.$path), json_encode($page, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES).PHP_EOL);
     }
 
     public function sectionSchemas(): array
@@ -154,7 +165,7 @@ class PageCustomizerService
 
     private function isAllowedTemplatePath(string $path): bool
     {
-        return str_starts_with($path, 'page-customizer/templates/')
+        return str_starts_with($path, self::TEMPLATE_DIRECTORY.'/')
             && Str::endsWith($path, '.json')
             && ! str_contains($path, '..');
     }

@@ -11,7 +11,7 @@ const fields = document.querySelector('#fields');
 const activeName = document.querySelector('#activeName');
 const saveState = document.querySelector('#saveState');
 const saveButton = document.querySelector('#saveButton');
-const preview = document.querySelector('#preview');
+let preview = document.querySelector('#preview');
 const editPanel = document.querySelector('#editPanel');
 const closePanel = document.querySelector('#closePanel');
 const addSectionButton = document.querySelector('#addSectionButton');
@@ -59,6 +59,37 @@ const setDirty = () => {
   dirty = true;
   saveState.textContent = 'Unsaved changes';
 };
+
+async function refreshPreview() {
+  try {
+    const response = await fetch(`${endpoints.preview}?preview_ts=${Date.now()}`, {
+      cache: 'no-store',
+      credentials: 'same-origin',
+      headers: { 'Accept': 'text/html' }
+    });
+    if (!response.ok) throw new Error(`Preview failed (${response.status})`);
+    const html = await response.text();
+    swapPreview(html);
+  } catch (error) {
+    console.error(error);
+  }
+}
+
+function swapPreview(html) {
+  const currentPreview = preview;
+  const nextPreview = currentPreview.cloneNode(false);
+  nextPreview.removeAttribute('src');
+  nextPreview.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;visibility:hidden;';
+  currentPreview.parentNode.appendChild(nextPreview);
+
+  nextPreview.addEventListener('load', () => {
+    nextPreview.removeAttribute('style');
+    currentPreview.replaceWith(nextPreview);
+    preview = nextPreview;
+  }, { once: true });
+
+  nextPreview.srcdoc = html;
+}
 
 const pathGet = (root, path) => path.reduce((value, key) => value?.[key], root);
 const pathSet = (root, path, value) => {
@@ -426,8 +457,8 @@ async function savePage() {
   }
   dirty = false;
   saveState.textContent = result.saved_at ? `Saved ${result.saved_at}` : 'All changes saved';
-  preview.src = `${endpoints.preview}${endpoints.preview.includes('?') ? '&' : '?'}preview_ts=${Date.now()}`;
   await loadTemplate();
+  await refreshPreview();
 }
 
 saveButton.addEventListener('click', savePage);

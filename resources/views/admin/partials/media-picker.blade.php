@@ -8,7 +8,7 @@
     <div class="media-choice-grid">
         @forelse($mediaItems as $item)
             <button type="button" class="media-choice {{ $selected === $item->asset_path ? 'selected' : '' }}" data-media-value="{{ $item->asset_path }}" title="{{ $item->title ?: $item->filename }}">
-                @if(str_starts_with($item->mime_type, 'image/'))<img src="{{ $item->url }}" alt="{{ $item->alt_text }}">@else<span class="file-tile">PDF</span>@endif
+                @if(str_starts_with($item->mime_type, 'image/'))<img src="{{ $item->thumbnail_url }}" alt="{{ $item->alt_text }}">@else<span class="file-tile">PDF</span>@endif
             </button>
         @empty
             <div class="media-empty-action">

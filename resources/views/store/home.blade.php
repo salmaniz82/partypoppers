@@ -33,7 +33,7 @@
             @foreach($featured as $product)
                 <article class="landing-store-card">
                     @if($loop->first)<span class="landing-badge">Best Seller</span>@endif
-                    <a href="{{ route('products.show', $product) }}"><img src="{{ asset($product->image ?: 'images/prod-arch.jpg') }}" alt="{{ $product->name }}"></a>
+                    <a href="{{ route('products.show', $product) }}"><img src="{{ asset($product->thumbnail_image) }}" alt="{{ $product->name }}" loading="lazy"></a>
                     <div>
                         <a href="{{ route('products.show', $product) }}"><h3>{{ $product->name }}</h3></a>
                         <p>{{ $product->category?->name }}</p>
@@ -69,7 +69,7 @@
         <div class="landing-section-head"><h2>Birthday Decorations</h2><a href="{{ $categoryUrl('birthday-decorations') }}">View All</a></div>
         <div class="landing-product-row">
             @foreach($birthdayProducts as $product)
-                <a class="landing-product-card {{ $loop->iteration === 3 ? 'featured' : '' }}" href="{{ route('products.show', $product) }}"><img src="{{ asset($product->image) }}" alt="{{ $product->name }}"><h3>{{ $product->name }}</h3><p>{{ $product->formatted_price }}</p></a>
+                <a class="landing-product-card {{ $loop->iteration === 3 ? 'featured' : '' }}" href="{{ route('products.show', $product) }}"><img src="{{ asset($product->thumbnail_image) }}" alt="{{ $product->name }}" loading="lazy"><h3>{{ $product->name }}</h3><p>{{ $product->formatted_price }}</p></a>
             @endforeach
         </div>
     </div>
@@ -82,7 +82,7 @@
             <div>
                 <div class="landing-section-head compact {{ $tone }}"><h2>{{ $title }}</h2><a href="{{ $categoryUrl($slug) }}">View All</a></div>
                 <div class="landing-mini-grid">
-                    @foreach($items as $product)<a class="landing-product-card" href="{{ route('products.show', $product) }}"><img src="{{ asset($product->image) }}" alt="{{ $product->name }}"><h3>{{ $product->name }}</h3><p>{{ $product->formatted_price }}</p></a>@endforeach
+                    @foreach($items as $product)<a class="landing-product-card" href="{{ route('products.show', $product) }}"><img src="{{ asset($product->thumbnail_image) }}" alt="{{ $product->name }}" loading="lazy"><h3>{{ $product->name }}</h3><p>{{ $product->formatted_price }}</p></a>@endforeach
                 </div>
             </div>
         @endforeach

@@ -15,7 +15,7 @@
         <tr><th>Product</th><th>Category</th><th>Inventory</th><th>Price</th><th>Status</th><th></th></tr>
         @forelse($products as $product)
         <tr>
-            <td class="product-cell"><img src="{{ asset($product->image ?: 'images/prod-arch.jpg') }}"><div><b>{{ $product->name }}</b><small>{{ $product->sku }}</small></div></td>
+            <td class="product-cell"><img src="{{ asset($product->thumbnail_image) }}"><div><b>{{ $product->name }}</b><small>{{ $product->sku }}</small></div></td>
             <td>{{ $product->category?->name ?? 'Uncategorized' }}</td><td>{{ $product->stock }}</td><td>PKR {{ number_format($product->price) }}</td>
             <td><span class="badge {{ $product->is_active ? 'green' : 'gray' }}">{{ $product->is_active ? 'Published' : 'Draft' }}</span></td>
             <td class="row-actions"><a href="{{ route('admin.products.edit', $product) }}">Edit</a></td>

@@ -16,7 +16,7 @@
         @forelse($mediaItems as $item)
             @if(str_starts_with($item->mime_type, 'image/'))
                 <button type="button" class="media-choice {{ in_array($item->asset_path, $selectedGallery, true) ? 'selected' : '' }}" data-gallery-value="{{ $item->asset_path }}" title="{{ $item->title ?: $item->filename }}">
-                    <img src="{{ $item->url }}" alt="{{ $item->alt_text }}">
+                    <img src="{{ $item->thumbnail_url }}" alt="{{ $item->alt_text }}">
                 </button>
             @endif
         @empty
