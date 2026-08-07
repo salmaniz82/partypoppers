@@ -1,3 +1,19 @@
+const uploadMedia = async (url, files, token) => {
+    const data = new FormData();
+    files.forEach((file) => data.append('files[]', file));
+    data.append('optimize_webp', '1');
+    const response = await fetch(url, {
+        method: 'POST',
+        headers: { Accept: 'application/json', 'X-CSRF-TOKEN': token },
+        body: data,
+    });
+    const body = await response.text();
+    const jsonStart = response.ok ? body.indexOf('{"message"') : 0;
+    const result = JSON.parse(jsonStart > 0 ? body.slice(jsonStart) : body);
+    if (!response.ok) throw new Error(result.message || 'Upload failed.');
+    return result;
+};
+
 document.querySelectorAll('[data-media-picker]').forEach((picker) => {
     const input = picker.querySelector('[data-media-input]');
     const text = picker.querySelector('[data-media-text]');
@@ -22,24 +38,12 @@ document.querySelectorAll('[data-media-picker]').forEach((picker) => {
         const file = upload.files?.[0];
         if (!file) return;
 
-        const data = new FormData();
-        data.append('files[]', file);
-        data.append('optimize_webp', '1');
         upload.disabled = true;
         uploadStatus.textContent = 'Uploading...';
 
         try {
             const token = picker.closest('form')?.querySelector('input[name="_token"]')?.value;
-            const response = await fetch(picker.dataset.uploadUrl, {
-                method: 'POST',
-                headers: { Accept: 'application/json', 'X-CSRF-TOKEN': token },
-                body: data,
-            });
-            const body = await response.text();
-            const jsonStart = response.ok ? body.indexOf('{"message"') : 0;
-            const result = JSON.parse(jsonStart > 0 ? body.slice(jsonStart) : body);
-            if (!response.ok) throw new Error(result.message || 'Upload failed.');
-
+            const result = await uploadMedia(picker.dataset.uploadUrl, [file], token);
             const media = result.media[0];
             const choice = document.createElement('button');
             choice.type = 'button';
@@ -67,6 +71,8 @@ document.querySelectorAll('[data-media-picker]').forEach((picker) => {
 document.querySelectorAll('[data-gallery-picker]').forEach((picker) => {
     const inputs = picker.querySelector('[data-gallery-inputs]');
     const preview = picker.querySelector('[data-gallery-preview]');
+    const upload = picker.querySelector('[data-gallery-upload]');
+    const uploadStatus = picker.querySelector('[data-gallery-upload-status]');
     const values = new Set(Array.from(inputs.querySelectorAll('input')).map((input) => input.value).filter(Boolean));
 
     const render = () => {
@@ -87,21 +93,33 @@ document.querySelectorAll('[data-gallery-picker]').forEach((picker) => {
             item.innerHTML = `<img src="/${value.replace(/^\/+/, '')}" alt=""><button type="button" data-gallery-remove="${value}">Remove</button>`;
             preview.appendChild(item);
         });
-        picker.querySelectorAll('[data-gallery-value]').forEach((choice) => choice.classList.toggle('selected', values.has(choice.dataset.galleryValue)));
     };
 
-    picker.querySelectorAll('[data-gallery-value]').forEach((choice) => {
-        choice.addEventListener('click', () => {
-            const value = choice.dataset.galleryValue;
-            values.has(value) ? values.delete(value) : values.add(value);
-            render();
-        });
-    });
     preview.addEventListener('click', (event) => {
         const button = event.target.closest('[data-gallery-remove]');
         if (!button) return;
         values.delete(button.dataset.galleryRemove);
         render();
+    });
+
+    upload?.addEventListener('change', async () => {
+        const files = Array.from(upload.files || []);
+        if (!files.length) return;
+        upload.disabled = true;
+        uploadStatus.textContent = 'Uploading...';
+
+        try {
+            const token = picker.closest('form')?.querySelector('input[name="_token"]')?.value;
+            const result = await uploadMedia(picker.dataset.uploadUrl, files, token);
+            result.media.forEach((media) => values.add(media.asset_path));
+            render();
+            uploadStatus.textContent = `${result.media.length} image(s) uploaded and selected.`;
+        } catch (error) {
+            uploadStatus.textContent = error.message;
+        } finally {
+            upload.disabled = false;
+            upload.value = '';
+        }
     });
 });
 

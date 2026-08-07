@@ -1,5 +1,5 @@
 @php($selectedGallery = collect($selected ?? [])->filter()->values()->all())
-<div class="gallery-picker" data-gallery-picker>
+<div class="gallery-picker" data-gallery-picker data-upload-url="{{ route('admin.media.store') }}">
     <div data-gallery-inputs>
         @foreach($selectedGallery as $image)
             <input type="hidden" name="gallery_images[]" value="{{ $image }}">
@@ -12,17 +12,8 @@
             <p class="empty-state">No gallery images selected.</p>
         @endforelse
     </div>
-    <div class="gallery-choice-grid">
-        @forelse($mediaItems as $item)
-            @if(str_starts_with($item->mime_type, 'image/'))
-                <button type="button" class="media-choice {{ in_array($item->asset_path, $selectedGallery, true) ? 'selected' : '' }}" data-gallery-value="{{ $item->asset_path }}" title="{{ $item->title ?: $item->filename }}">
-                    <img src="{{ $item->thumbnail_url }}" alt="{{ $item->alt_text }}">
-                </button>
-            @endif
-        @empty
-            <div class="media-empty-action">
-                <a class="button secondary" href="{{ route('admin.media') }}">Add gallery images</a>
-            </div>
-        @endforelse
+    <div class="media-upload-row">
+        <label class="button secondary media-upload-button">Upload gallery images<input type="file" accept="image/jpeg,image/png,image/gif,image/webp,image/svg+xml" multiple data-gallery-upload></label>
+        <small data-gallery-upload-status></small>
     </div>
 </div>

@@ -37,7 +37,11 @@ class AdminCatalogManagementTest extends TestCase
     {
         $admin = $this->admin();
         $this->actingAs($admin)->get('/dashboard/products')->assertOk()->assertSee('/dashboard/products/create', false)->assertDontSee('Add product');
-        $this->actingAs($admin)->get('/dashboard/products/create')->assertOk()->assertSee('Create product');
+        $this->actingAs($admin)->get('/dashboard/products/create')
+            ->assertOk()
+            ->assertSee('Create product')
+            ->assertSee('data-gallery-upload', false)
+            ->assertDontSee('data-gallery-value', false);
 
         $this->actingAs($admin)->post('/dashboard/products', [
             'name' => 'Confetti Set', 'slug' => 'confetti-set', 'sku' => 'CONF-1', 'price' => 1200, 'stock' => 10, 'is_active' => 1, 'track_inventory' => 1,
