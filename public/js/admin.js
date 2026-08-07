@@ -3,6 +3,9 @@ document.querySelectorAll('[data-media-picker]').forEach((picker) => {
     const text = picker.querySelector('[data-media-text]');
     const path = picker.querySelector('[data-media-path]');
     const preview = picker.querySelector('.media-preview');
+    const grid = picker.querySelector('[data-media-grid]');
+    const upload = picker.querySelector('[data-media-upload]');
+    const uploadStatus = picker.querySelector('[data-media-upload-status]');
     const assetUrl = (value) => `/${value.replace(/^\/+/, '')}`;
     const select = (value) => {
         input.value = value;
@@ -14,6 +17,51 @@ document.querySelectorAll('[data-media-picker]').forEach((picker) => {
     picker.querySelectorAll('[data-media-value]').forEach((choice) => choice.addEventListener('click', () => select(choice.dataset.mediaValue)));
     picker.querySelector('[data-media-clear]')?.addEventListener('click', () => select(''));
     text?.addEventListener('input', () => select(text.value));
+
+    upload?.addEventListener('change', async () => {
+        const file = upload.files?.[0];
+        if (!file) return;
+
+        const data = new FormData();
+        data.append('files[]', file);
+        data.append('optimize_webp', '1');
+        upload.disabled = true;
+        uploadStatus.textContent = 'Uploading...';
+
+        try {
+            const token = picker.closest('form')?.querySelector('input[name="_token"]')?.value;
+            const response = await fetch(picker.dataset.uploadUrl, {
+                method: 'POST',
+                headers: { Accept: 'application/json', 'X-CSRF-TOKEN': token },
+                body: data,
+            });
+            const body = await response.text();
+            const jsonStart = response.ok ? body.indexOf('{"message"') : 0;
+            const result = JSON.parse(jsonStart > 0 ? body.slice(jsonStart) : body);
+            if (!response.ok) throw new Error(result.message || 'Upload failed.');
+
+            const media = result.media[0];
+            const choice = document.createElement('button');
+            choice.type = 'button';
+            choice.className = 'media-choice';
+            choice.dataset.mediaValue = media.asset_path;
+            choice.title = media.title;
+            const image = document.createElement('img');
+            image.src = media.thumbnail_url;
+            image.alt = '';
+            choice.appendChild(image);
+            choice.addEventListener('click', () => select(media.asset_path));
+            picker.querySelector('[data-media-empty]')?.remove();
+            grid.appendChild(choice);
+            select(media.asset_path);
+            uploadStatus.textContent = 'Uploaded and selected.';
+        } catch (error) {
+            uploadStatus.textContent = error.message;
+        } finally {
+            upload.disabled = false;
+            upload.value = '';
+        }
+    });
 });
 
 document.querySelectorAll('[data-gallery-picker]').forEach((picker) => {

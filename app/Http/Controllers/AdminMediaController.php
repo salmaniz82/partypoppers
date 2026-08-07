@@ -22,12 +22,13 @@ class AdminMediaController extends Controller
             'files.*' => ['file', 'mimes:jpg,jpeg,png,gif,webp,svg,pdf', 'max:10240'],
             'optimize_webp' => ['nullable', 'boolean'],
         ]);
+        $uploaded = collect();
         foreach ($request->file('files', []) as $file) {
             $path = $file->store('media/'.now()->format('Y/m'), 'public');
             $variants = str_starts_with($file->getMimeType() ?: '', 'image/')
                 ? $imageVariants->generate('public', $path, $request->boolean('optimize_webp', true))
                 : ['webp_path' => null, 'thumbnail_path' => null];
-            Media::create([
+            $uploaded->push(Media::create([
                 'user_id' => $request->user()->id,
                 'disk' => 'public',
                 'path' => $path,
@@ -36,9 +37,21 @@ class AdminMediaController extends Controller
                 'size' => $file->getSize(),
                 'title' => pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME),
                 ...$variants,
-            ]);
+            ]));
         }
         Media::flushVariantCache();
+
+        if ($request->expectsJson()) {
+            return response()->json([
+                'message' => 'Media uploaded.',
+                'media' => $uploaded->map(fn (Media $media) => [
+                    'asset_path' => $media->asset_path,
+                    'thumbnail_url' => $media->thumbnail_url,
+                    'title' => $media->title ?: $media->filename,
+                ])->values(),
+            ], 201);
+        }
+
         return back()->with('success', 'Media uploaded.');
     }
 

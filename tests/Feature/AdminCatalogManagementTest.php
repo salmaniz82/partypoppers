@@ -70,6 +70,26 @@ class AdminCatalogManagementTest extends TestCase
         $this->assertDatabaseHas('media', ['id' => $media->id, 'title' => 'Blue balloons']);
     }
 
+    public function test_inline_media_upload_returns_selectable_image_data(): void
+    {
+        Storage::fake('public');
+
+        $response = $this->actingAs($this->admin())->postJson('/dashboard/media', [
+            'files' => [UploadedFile::fake()->image('featured.jpg')],
+            'optimize_webp' => 1,
+        ]);
+
+        $media = Media::where('filename', 'featured.jpg')->firstOrFail();
+        $response->assertCreated()->assertJson([
+            'message' => 'Media uploaded.',
+            'media' => [[
+                'asset_path' => $media->asset_path,
+                'thumbnail_url' => $media->thumbnail_url,
+                'title' => 'featured',
+            ]],
+        ]);
+    }
+
     public function test_admin_can_disable_webp_while_still_generating_a_thumbnail(): void
     {
         Storage::fake('public');
