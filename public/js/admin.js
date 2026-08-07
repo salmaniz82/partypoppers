@@ -19,18 +19,15 @@ document.querySelectorAll('[data-media-picker]').forEach((picker) => {
     const text = picker.querySelector('[data-media-text]');
     const path = picker.querySelector('[data-media-path]');
     const preview = picker.querySelector('.media-preview');
-    const grid = picker.querySelector('[data-media-grid]');
     const upload = picker.querySelector('[data-media-upload]');
     const uploadStatus = picker.querySelector('[data-media-upload-status]');
     const assetUrl = (value) => `/${value.replace(/^\/+/, '')}`;
     const select = (value) => {
         input.value = value;
         text.value = value;
-        path.textContent = value || 'Choose from the media library below';
+        path.textContent = value || 'Upload an image or enter an asset path';
         preview.innerHTML = value ? `<img src="${assetUrl(value)}" alt="">` : '<span>No image selected</span>';
-        picker.querySelectorAll('[data-media-value]').forEach((choice) => choice.classList.toggle('selected', choice.dataset.mediaValue === value));
     };
-    picker.querySelectorAll('[data-media-value]').forEach((choice) => choice.addEventListener('click', () => select(choice.dataset.mediaValue)));
     picker.querySelector('[data-media-clear]')?.addEventListener('click', () => select(''));
     text?.addEventListener('input', () => select(text.value));
 
@@ -45,18 +42,6 @@ document.querySelectorAll('[data-media-picker]').forEach((picker) => {
             const token = picker.closest('form')?.querySelector('input[name="_token"]')?.value;
             const result = await uploadMedia(picker.dataset.uploadUrl, [file], token);
             const media = result.media[0];
-            const choice = document.createElement('button');
-            choice.type = 'button';
-            choice.className = 'media-choice';
-            choice.dataset.mediaValue = media.asset_path;
-            choice.title = media.title;
-            const image = document.createElement('img');
-            image.src = media.thumbnail_url;
-            image.alt = '';
-            choice.appendChild(image);
-            choice.addEventListener('click', () => select(media.asset_path));
-            picker.querySelector('[data-media-empty]')?.remove();
-            grid.appendChild(choice);
             select(media.asset_path);
             uploadStatus.textContent = 'Uploaded and selected.';
         } catch (error) {

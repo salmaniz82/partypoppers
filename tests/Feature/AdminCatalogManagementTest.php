@@ -40,6 +40,8 @@ class AdminCatalogManagementTest extends TestCase
         $this->actingAs($admin)->get('/dashboard/products/create')
             ->assertOk()
             ->assertSee('Create product')
+            ->assertSee('data-media-upload', false)
+            ->assertDontSee('data-media-value', false)
             ->assertSee('data-gallery-upload', false)
             ->assertDontSee('data-gallery-value', false);
 

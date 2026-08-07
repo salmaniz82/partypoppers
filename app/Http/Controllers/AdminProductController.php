@@ -110,7 +110,6 @@ class AdminProductController extends Controller
         return [
             'product' => $product,
             'categories' => $this->flattenCategories(),
-            'mediaItems' => Media::latest()->take(18)->get(),
         ];
     }
 
