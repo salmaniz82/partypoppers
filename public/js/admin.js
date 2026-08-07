@@ -77,6 +77,7 @@ document.querySelectorAll('[data-variant-builder]').forEach((builder) => {
     const escapeAttr = (value) => String(value).replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
     const combinations = (groups) => groups.reduce((acc, group) => acc.flatMap((item) => group.values.map((value) => [...item, { name: group.name, value }])), [[]]);
     const groups = () => Array.from(attributes.entries()).map(([name, values]) => ({ name, values: Array.from(values) })).filter((group) => group.name && group.values.length);
+    const renderEmpty = () => empty.hidden = rows.children.length > 0;
 
     optionStore.querySelectorAll('[data-option-name-hidden]').forEach((nameInput, index) => {
         const name = nameInput.value.trim();
@@ -127,6 +128,12 @@ document.querySelectorAll('[data-variant-builder]').forEach((builder) => {
             builder.querySelectorAll('[data-product-panel]').forEach((panel) => panel.classList.toggle('active', panel.dataset.productPanel === tab.dataset.productTab));
         });
     });
+
+    builder.closest('form')?.addEventListener('invalid', (event) => {
+        const panel = event.target.closest('[data-product-panel]');
+        if (!panel || panel.classList.contains('active')) return;
+        builder.querySelector(`[data-product-tab="${panel.dataset.productPanel}"]`)?.click();
+    }, true);
 
     builder.querySelector('[data-add-value]')?.addEventListener('click', addValue);
     [attributeEntry, valueEntry].forEach((input) => input?.addEventListener('keydown', (event) => {
