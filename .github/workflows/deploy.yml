@@ -1,0 +1,52 @@
+name : Deploy Laravel Application to Staging Server
+
+on:
+ push:
+  branches: [main]
+   
+jobs:
+ deploy:
+  runs-on: ubuntu-latest
+  
+  steps:
+  - name: Checkout Code
+    uses: actions/checkout@v4
+  
+  - name: Setup PHP
+    uses: shivamathur/setup-php@v2
+    with:
+    php-version: 8.5
+     
+   - name: Install Composer Dependencies
+    run: composer install --optimize-autoloader --no-dev --no-progress --interaction --prefer-dist
+    
+   - name: Install Node.js
+    uses: action/setup-node@v3
+    with:
+     node-version: '22'
+     
+   - name: Install NPM Dependencies
+    run: npm install
+    
+    - name: Build NPM Assets
+    run: npm run build
+     
+   - name: Syhnchronize Files To Server
+    uses: easingthemes/ssh-deploy@2.1.5
+    env:
+     SSH_PRIVATE_KEY : ${{secrets.SSH_PRIVATE_KEY}}
+     REMOTE_HOST: ${{secrets.EC2_HOST}}
+     REMOTE_USER: ${{secrets.EC2_USER}}
+     SOURCE: "."
+     TARGET: "/var/www/html/party"
+     
+   - name: Run Remote/Artisan Commands
+    uses: appleboy/ssh-action@0.1.6
+    with:
+     host: ${{secrets.EC2_HOST}}
+     username: ${{secrets.EC2_USER}}
+     key: ${{secrets.SSH_PRIVATE_KEY}}
+     scripts: |
+      cd /var/www/html/party
+      php artisan migrate --force
+      php artisan optimize

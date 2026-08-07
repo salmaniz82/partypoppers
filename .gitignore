@@ -28,4 +28,6 @@ Thumbs.db
 info.txt
 .editorconfig
 .gitattributes
+docs
+deployment.md
 
