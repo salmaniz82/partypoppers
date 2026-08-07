@@ -4,6 +4,9 @@ use App\Http\Controllers\{AdminController, AdminCategoryController, AdminMediaCo
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [StoreController::class,'home'])->name('home');
+Route::get('/health', function () {
+    return response()->json(['status' => 'ok'], 200);
+});
 Route::get('/shop', [StoreController::class,'catalog'])->name('shop');
 Route::get('/shop/page/{page}', [StoreController::class,'catalog'])->whereNumber('page')->name('shop.page');
 Route::get('/product-category/{category:slug}', [StoreController::class,'catalog'])->name('category.show');
@@ -64,4 +67,12 @@ Route::prefix('dashboard')->name('admin.')->middleware(['auth','admin'])->group(
     Route::get('/settings', [AdminController::class,'settings'])->name('settings');
     Route::post('/promotions', [AdminController::class,'savePromotion'])->name('promotions.save');
 });
+
+
+
+
+
 Route::get('/{page:slug}', [PageController::class,'show'])->name('pages.show');
+
+
+
