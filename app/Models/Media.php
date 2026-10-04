@@ -34,6 +34,13 @@ class Media extends Model
 
     public static function variantAssetPath(?string $assetPath, string $variant = 'webp'): ?string
     {
+        if ($assetPath && str_starts_with($assetPath, 'images/') && ! str_contains($assetPath, '..')) {
+            $base = preg_replace('/\.(jpg|jpeg|png)$/i', '', $assetPath);
+            $optimized = $base.($variant === 'thumbnail' ? '-thumb' : '').'.webp';
+            if (is_file(public_path($optimized))) {
+                return $optimized;
+            }
+        }
         if (! $assetPath || ! str_starts_with($assetPath, 'storage/')) {
             return $assetPath;
         }

@@ -150,9 +150,9 @@ class CommerceTest extends TestCase {
             ->assertOk()
             ->assertSee('class="site-footer"', false)
             ->assertSee('class="footer-clouds"', false)
-            ->assertSee('footer-logo-transparent.png', false)
+            ->assertSee('footer-logo-transparent.webp', false)
             ->assertSee('footer-mascot-transparent.png', false)
-            ->assertSee('footer-payment-logos.png', false)
+            ->assertSee('footer-payment-logos.webp', false)
             ->assertSee('/services', false)
             ->assertSee('/events', false)
             ->assertSee('/privacy-policy', false)
@@ -192,15 +192,23 @@ class CommerceTest extends TestCase {
     {
         $this->get('/')
             ->assertOk()
-            ->assertSee('landing-hero__panel', false)
-            ->assertSee('landing-category-grid', false)
-            ->assertSee('category-birthday', false)
-            ->assertSee('category-flowers', false)
-            ->assertSeeTextInOrder(['Make Every', 'Celebration', 'Memorable', 'Shop By', 'Category']);
-
-        $css = file_get_contents(public_path('css/store.css'));
-        $this->assertStringContainsString("url('/images/hero-visual.jpg')", $css);
-        $this->assertStringNotContainsString("url('/images/hero.jpg')", $css);
+            ->assertSee('home-categories', false)
+            ->assertSee('aria-label="Shop Birthday decorations"', false)
+            ->assertSee('aria-label="Shop Flower bouquets"', false)
+            ->assertSee('celebration-hero-800.webp', false)
+            ->assertSee('category-flowers.webp', false)
+            ->assertSeeTextInOrder(['Make every celebration', 'memorable.', 'Shop by category']);
+    }
+    public function test_bundled_product_images_use_webp_variants_and_preserve_fallbacks(): void
+    {
+        $product = $this->product();
+        $product->image = 'images/prod-arch.jpg';
+        $this->assertSame('images/prod-arch.webp', $product->display_image);
+        $this->assertSame('images/prod-arch-thumb.webp', $product->thumbnail_image);
+        $this->assertSame('images/prod-arch.webp', $product->gallery_sources[0]['src']);
+        $product->image = 'images/custom-photo.jpg';
+        $this->assertSame('images/custom-photo.jpg', $product->display_image);
+        $this->assertSame('images/custom-photo.jpg', $product->thumbnail_image);
     }
     public function test_public_page_renders_metadata_and_content(): void
     {
